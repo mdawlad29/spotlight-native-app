@@ -2,11 +2,26 @@ import { View, Text, Image, TouchableOpacity } from "react-native";
 import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../constants/theme";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
+import { useSSO } from "@clerk/clerk-expo";
 
-export default function login() {
-  const handleLogin = () => {
-    router.push("/(tabs)");
+export default function Login() {
+  const router = useRouter();
+  const { startSSOFlow } = useSSO();
+
+  const handleLogin = async () => {
+    try {
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy: "oauth_google",
+      });
+
+      if (setActive && createdSessionId) {
+        router.replace("/(tabs)");
+        await setActive({ session: createdSessionId });
+      }
+    } catch (error) {
+      console.log("error login", error);
+    }
   };
 
   return (
