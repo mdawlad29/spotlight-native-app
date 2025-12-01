@@ -16,8 +16,8 @@ export default function Login() {
       });
 
       if (setActive && createdSessionId) {
+        setActive({ session: createdSessionId });
         router.replace("/(tabs)");
-        await setActive({ session: createdSessionId });
       }
     } catch (error) {
       console.log("error login", error);
